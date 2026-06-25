@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>化工原理100题随机测验（满分100）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui, sans-serif}
+body{max-width:780px;margin:20px auto;padding:0 16px;background:#f5f7fa;color:#222}
+.head-card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 12px #0000000f;margin-bottom:16px}
+.title{font-size:22px;font-weight:bold;color:#165ed9;text-align:center;margin-bottom:10px}
+.info-row{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;color:#444}
+.q-card{background:#fff;padding:20px;border-radius:10px;box-shadow:0 1px 8px #0000000a;margin:14px 0}
+.q-no{font-weight:bold;font-size:17px;margin-bottom:10px;color:#1967d2}
+.q-text{font-size:16px;line-height:1.6;margin-bottom:12px}
+.opt-item{display:block;padding:10px 14px;border:1px solid #ddd;border-radius:8px;margin:8px 0;cursor:pointer}
+.opt-item:hover{background:#f0f7ff}
+.opt-item.checked{background:#dcebff;border-color:#1967d2}
+.opt-item.right{border-color:#096;background:#ecfcf3}
+.opt-item.wrong{border-color:#e33;background:#fff0f0}
+.ans-tip{margin-top:10px;padding:8px 12px;border-radius:6px;display:none;font-size:15px}
+.tip-ok{background:#ecfcf3;color:#073}
+.tip-fail{background:#fff0f0;color:#a11}
+.ctrl-bar{position:sticky;top:0;background:#fff;padding:14px;border-radius:10px;box-shadow:0 2px 10px #00000012;margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+button{padding:10px 18px;border:none;border-radius:8px;font-size:15px;cursor:pointer}
+#calcScore{background:#1967d2;color:#fff}
+#resetTest{background:#eee;color:#222}
+.result-box{display:none;background:#eef7ff;padding:24px;border-radius:12px;text-align:center;margin:20px 0}
+.result-title{font-size:24px;font-weight:bold;margin-bottom:12px;color:#165ed9}
+.result-text{font-size:18px;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="ctrl-bar">
+    <button id="calcScore">交卷查看成绩</button>
+    <button id="resetTest">重新抽100题考试</button>
+    <span id="progress">已完成：0 / 100</span>
+</div>
+<div class="head-card">
+    <h1 class="title">化工原理随机100题测验（每题1分，满分100）</h1>
+    <div class="info-row">
+        <span>题型：判断 / 单选</span>
+        <span>规则：随机抽取100道客观题，做完交卷出总分</span>
+    </div>
+</div>
+<div id="questionWrap"></div>
+<div class="result-box" id="resultBox">
+    <div class="result-title">测验成绩</div>
+    <div class="result-text">总分：<span id="totalScore">0</span> / 100</div>
+    <div class="result-text">答对题数：<span id="rightCount">0</span></div>
+    <div class="result-text">正确率：<span id="rateText">0%</span></div>
+</div>
+
+<script>
+const allQuestionBank = [
+{"title":"液体温度升高，其饱和蒸气压会","type":"single","options":["减小","增大","不变","无规律"],"answer":"增大"},
+{"title":"管径缩小为原来1/2，层流管路其他条件不变，压降变为原来多少倍","type":"single","options":["2","8","16","32"],"answer":"16"},
+{"title":"离心泵铭牌标注的扬程是指","type":"single","options":["最大扬程","最小扬程","效率最高时的扬程","任意工况扬程"],"answer":"效率最高时的扬程"},
+{"title":"不属于离心泵特性曲线的是","type":"single","options":["流量-扬程线","流量-功率线","流量-效率线","功率扬程线"],"answer":"功率扬程线"},
+{"title":"离心泵发生气蚀的根本原因是","type":"single","options":["出口阀门关太小","管路堵塞","实际安装高度超过最大允许安装高度","液体温度过低"],"answer":"离心泵实际安装高度超过最大允许安装高度"},
+{"title":"测定离心泵特性曲线时，需要固定的条件是","type":"single","options":["出口阀门开度","转速","液体温度","管路长度"],"answer":"转速一定"},
+{"title":"离心泵的流量代表泵的","type":"single","options":["扬程能力","输送能力","耐压能力","加热能力"],"answer":"输送能力"},
+{"title":"限制离心泵最大安装高度的主要目的是","type":"single","options":["提高流量","提高扬程","防止产生气蚀","降低能耗"],"answer":"防止产生气蚀"},
+{"title":"清水离心泵启动时，轴功率在什么工况下最小","type":"single","options":["流量最大时","流量为零时","额定流量时","半流量时"],"answer":"在流量为零时最小"},
+{"title":"离心泵有效功率是泵对哪一对象做的功","type":"single","options":["泵轴","电机","输送液体","叶轮"],"answer":"输送液体"},
+{"title":"离心泵启动时出口阀应当___，旋涡泵启动时出口阀应当___","type":"single","options":["关闭，打开","打开，关闭","都关闭","都打开"],"answer":"关闭，打开"},
+{"title":"开大离心泵出口阀门，泵出口压力表读数","type":"single","options":["上升","下降","不变","先升后降"],"answer":"随流量增大而增大"},
+{"title":"计算管路高度差应当使用的方程是","type":"single","options":["流体静力学方程","柏努利方程式","连续性方程","雷诺方程"],"answer":"柏努利方程式"},
+{"title":"下列属于正位移泵的是","type":"single","options":["离心泵","往复泵、齿轮泵、螺杆泵","旋涡泵","喷射泵"],"answer":"往复泵、齿轮泵、螺杆泵"},
+{"title":"离心泵流量增大，所需最小汽蚀余量","type":"single","options":["不变","减小","增大","无变化"],"answer":"增大"},
+{"title":"离心泵效率随流量变化规律是","type":"single","options":["持续上升","持续下降","先增大后减小","固定不变"],"answer":"先增大后减小"},
+{"title":"离心泵启动前关闭出口阀的目的是","type":"single","options":["提高扬程","启动电流最小","增大流量","防止气缚"],"answer":"启动电流最小"},
+{"title":"与液体密度成正比的泵性能参数是","type":"single","options":["扬程","流量","轴功率","效率"],"answer":"轴功率"},
+{"title":"不属于离心泵核心工艺输送构件的是","type":"single","options":["泵壳","叶轮","轴封","泵轴"],"answer":"泵轴"},
+{"title":"关小离心泵出口阀门，出口压力表读数","type":"single","options":["减小","增大","不变","波动"],"answer":"增大"},
+{"title":"计量泵输送流体的原理是","type":"single","options":["离心力作用","利用工作室容积的变化输送流体","喷射负压","重力输送"],"answer":"利用工作室容积的变化输送流体"},
+{"title":"离心泵性能标定标准介质条件为","type":"single","options":["常温常压原油","20℃，101.3kPa的清水","80℃热水","常温空气"],"answer":"20℃，101.3kPa的清水"},
+{"title":"输送剧毒、腐蚀性介质优先选用哪种泵","type":"single","options":["离心泵","多级泵","屏蔽泵","齿轮泵"],"answer":"屏蔽泵"},
+{"title":"离心泵选型最核心匹配参数是","type":"single","options":["转速","泵体材质","扬程和流量","轴功率"],"answer":"扬程和流量选择"},
+{"title":"扬程的物理定义是","type":"single","options":["泵的总高度","1N液体经泵后获得的能量","泵进出口压差","液体流速提升高度"],"answer":"1N液体经泵后获得的能量"},
+{"title":"多级离心泵相比单级泵最大优势是","type":"single","options":["流量更大","扬程高","能耗更低","体积更小"],"answer":"扬程高"},
+{"title":"清水离心泵流量增大，轴功率变化为","type":"single","options":["减小","不变","Q增大，N增大","无规律"],"answer":"Q增大，N增大"},
+{"title":"开大离心泵出口阀门，出口压力表读数","type":"single","options":["减小","上升","不变","先降后升"],"answer":"减小"},
+{"title":"两台相同离心泵串联，同一流量下总扬程变化为","type":"single","options":["单台1倍","单台2倍","单台0.5倍","无固定倍数"],"answer":"当流量相同时，串联泵特性曲线上的扬程是单台泵特性曲线上的扬程的两倍"},
+{"title":"水力效率最高的叶轮结构是","type":"single","options":["开式叶轮","半开式叶轮","闭式叶轮","螺旋叶轮"],"answer":"闭式"},
+{"title":"往复泵调节流量依靠","type":"single","options":["出口阀门开度","泵旁路阀的开度","改变管路管径","改变液体温度"],"answer":"泵旁路阀的开度"},
+{"title":"离心泵正确停车操作是","type":"single","options":["停车时先停电机，再关闭出口阀","先关出口阀再停电机","同时关阀停机","无操作顺序要求"],"answer":"停车时先停电机，再关闭出口阀"},
+{"title":"用来衡量泵提升流体总能力的参数是","type":"single","options":["流量","轴功率","扬程","效率"],"answer":"扬程"},
+{"title":"水泵型号8B29中数字含义是","type":"single","options":["8=扬程29m","8=吸入口英寸，29=最高效率扬程","8=流量，29=转速","8=功率，29=扬程"],"answer":"泵吸入口直径为200mm，效率最高时扬程约为29m"},
+{"title":"离心泵抽空不出液的原因包含","type":"single","options":["仅灌泵不足","仅吸入管路漏气","仅底阀泄漏","全都是"],"answer":"全都是"},
+{"title":"齿轮泵输送流体的原理是","type":"single","options":["离心力","利用工作室容积的变化输送流体","负压抽吸","重力"],"answer":"利用工作室容积的变化输送流体"},
+{"title":"输送腐蚀性化工液体选用","type":"single","options":["B型清水泵","Y型油泵","耐腐蚀泵F型","D多级泵"],"answer":"耐腐蚀泵"},
+{"title":"含固体颗粒悬浮液优先选用哪种泵输送不易堵塞","type":"single","options":["齿轮泵","螺杆泵","离心泵","往复泵"],"answer":"离心泵"},
+{"title":"离心泵实际运行工作点是","type":"single","options":["额定流量点","额定扬程点","泵的特性曲线与管路特性曲线的交点","任意交点"],"answer":"泵的特性曲线与管路特性曲线的交点"},
+{"title":"流体经过泵获得的机械能主要转化为","type":"single","options":["动能","压力","内能","位能"],"answer":"压力"},
+{"title":"离心泵出口压力表读数急剧升高最可能原因","type":"single","options":["入口堵塞","排出管路堵塞","液体温度升高","转速下降"],"answer":"排出管路堵塞"},
+{"title":"输送液体粘度升高，泵轴功率","type":"single","options":["不变","减小","轴功率越大","先降后升"],"answer":"轴功率越大"},
+{"title":"伯努利方程中，进出口压差项能量与液体密度无关的条件是","type":"single","options":["进出口流速相等","进出口高度相等","P2-P1=0","流量不变"],"answer":"P2-P1=0"},
+{"title":"下列关于泵操作描述错误的是","type":"single","options":["离心泵启动灌泵、关出口阀","往复泵启动前必须先用液体灌满泵体，并将出口阀关闭","屏蔽泵无动密封","多级泵串联提高扬程"],"answer":"启动前必须先用液体灌满泵体，并将出口阀关闭"},
+{"title":"冷热流体进出口温度固定，平均传热温差最大的流动方式是","type":"single","options":["并流","逆流","错流","折流"],"answer":"逆流"},
+{"title":"冬季火炉向室内供暖的传热方式包含","type":"single","options":["仅传导","仅对流","仅辐射","传导、对流和辐射，但对流和辐射是主要的"],"answer":"传导、对流和辐射，但对流和辐射是主要的"},
+{"title":"管壳式换热器中，冷却介质通常走","type":"single","options":["管程","壳程","都可以","无固定要求"],"answer":"壳程"},
+{"title":"换热器管壁结垢严重，操作正确的是","type":"single","options":["加大冷热流体流量维持传热","堵塞结垢时加大物料流量保持传热量","停车清洗","提高介质温度"],"answer":"发生堵塞或严重结垢时，应分别加大冷、热物料流量，以保持传热量"},
+{"title":"热流体70℃，冷流体30℃逆流换热，对数平均温差约为","type":"single","options":["30K","47.2K","70K","100K"],"answer":"47.2K"},
+{"title":"换热器冷流体出口温度大幅下降，故障原因是","type":"single","options":["冷却水量过大","热物料泵坏","冷流量过小","蒸汽压力过高"],"answer":"热物料泵坏"},
+{"title":"冷热流体温差大（＞50℃）优先选用换热器类型","type":"single","options":["固定管板式","浮头式","套管式","板式"],"answer":"浮头式"},
+{"title":"换热器管壁结垢，总传热系数K会","type":"single","options":["变大","变小","不变","无规律"],"answer":"变小"},
+{"title":"流体在圆形管内作完全湍流流动时，摩擦系数λ与Re无关，仅与管路的相对粗糙度有关，且随相对粗糙度增加而增大。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"流体在一管道中呈湍流流动，摩擦系数λ是雷诺准数Re的函数，当Re增大时，λ减小，故管路阻力损失也必然减小。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"只要流动参数随位置变化就是不稳定流动。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"文丘里流量计较孔板流量计的能量损失大。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"流体在圆形管内流动时，管中心处的流速是平均流速的两倍。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"离心泵密封环损坏，会导致泵出口流量下降。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"离心泵正常运转时，泵的扬程一定大于液体实际升扬高度。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"离心泵的吸上高度可以通过增大电机功率做到无限大。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"离心泵汽蚀和管路进气发生气缚，产生机理完全相同。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"离心泵正常运转时，泵的扬程一定大于液体实际升扬高度。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"离心泵关小进口阀，管路阻力上升，叶轮入口压强降低，极易引发汽蚀。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"离心泵吸不上液体一定是发生了汽蚀。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"输送液体温度越高，离心泵允许安装高度越高。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"气缚是泵内积存空气，汽蚀是液体汽化，二者处理方式完全不同。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"工业离心泵常规通过关小进口阀门调节流量。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"调节出口阀门开度只会改变管路特性曲线，泵自身特性曲线不会变化。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"离心泵的扬程等价于液体实际输送升扬高度。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"离心泵依靠叶轮高速旋转产生离心力，对液体做功实现输送。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"离心泵扬程仅代表单位重量流体提升的高度。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"离心泵吸入管路管径通常大于排出管路，减少吸入阻力防止汽蚀。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"降低离心泵安装高度可以彻底避免气缚现象。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"相同工况下，并流换热器平均传热温差大于逆流。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"相同换热需求，逆流操作消耗的冷却介质比并流更多。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"浮头式换热器一端可滑动，能消除热膨胀应力，管束可抽出清洗检修。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"传热速率Q=KAΔt，提高总传热系数K，传热速率同步提升。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"蒸汽侧积存不凝气会大幅降低传热系数，需定期排放。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"流体流速越大，边界层越厚，对流传热热阻越大。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"单纯增大换热面积是强化传热最有效的手段。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"壳程加装折流板后，换热器会变为双程结构。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"换热器必须缓慢升降温，禁止骤然开停，防止温差应力损坏设备。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"冷热流体温差大时选用浮头式，抵消热膨胀差。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"夹套蒸汽加热时，蒸汽从夹套底部通入换热效果更好。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"换热器内流体流速越高越好，无需考虑能耗与阻力。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"材料导热系数数值越大，导热能力越弱。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"夹套蒸汽下部进汽更利于冷凝水排出。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"增大流速对提升传热系数的增益远大于缩小管径。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"单层平壁材料导热系数越大，壁两侧温差越大。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"换热器投用操作应当先通入热流体，后通冷流体，避免热冲击。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"蒸汽换热器需要定期排放冷凝水与不凝气，保证换热效率。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"废热回收工况优先选用混合式换热器。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"冬季换热器低温启动前预热，防止温差过大损坏设备、冻裂管路。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"折流板扰乱流体流动，破坏边界层，提升管外对流传热系数。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"导热系数排序：金属固体＞水＞空气。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"间壁传热过程：热流体对流传热→固体壁导热→冷流体对流传热。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"膨胀节仅用于补偿管束与壳体热膨胀差，和清洗无关。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"不同物质导热系数随温度变化规律不同，金属随温度升高下降。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"换热器开车先通冷流体再进热流体，防止壳体、管束温差变形。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"板式换热器依靠金属薄板分隔冷热流体，属于间壁式换热器。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"并流操作的载热介质消耗量小于逆流操作。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"错流、折流平均温差介于逆流和并流之间，传热速率不如纯逆流。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"工业换热器全部优先采用并流操作。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"换热器壁温更靠近传热热阻小一侧流体的温度。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"总传热系数K提升，相同换热面积下蒸发设备处理能力增强。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"冷热流体长短程分配无固定统一规则。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"层流底层是对流传热热阻的主要来源。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"换热面积超过工艺需求后，设备成本大幅上升，换热收益提升极小。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"减小热阻核心措施是提高流速、强化湍流，而非降低湍流程度。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"总热阻=各分热阻之和，热阻越大，总传热系数K越小。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"冷热流体温差大时浮头式换热器可补偿热膨胀差。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"腐蚀性流体走管程，便于检修更换管束保护壳体。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"固定管板式换热器适合冷热流体温差大的工况。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"吸收单元操作，吸收剂选择需考虑溶解度、选择性、挥发度、黏度、稳定性、无毒不燃、冰点比热容、价廉易得等。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"填料塔基本结构：圆柱形塔体、填料、压板、支承板、液体分布/再分布装置。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"亨利定律：可溶气体气相平衡分压与液相摩尔分数成正比。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"吸收可选用板式塔、填料塔。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"升温、降压对解吸有利。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"吸收塔气液两相并流流动。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"同种填料，堆放方式不同比表面积相同。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"福尔马林吸收塔用循环液吸收，吸收液作产品，新鲜水受控。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"吸收常高温操作，温度越高吸收剂溶解度越大。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"选吸收剂要求蒸气压高。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"气体溶解度大时，可提高吸收压力。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"双膜理论：气液两侧稳定滞流膜，溶质分子扩散穿过膜，界面平衡。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"操作弹性大、阻力小是填料塔和湍球塔共同优点。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"低温甲醇对原料气氢气、一氧化碳无吸收效果。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"填料塔正常操作气速必须小于载点气速。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"吸收只能在填料塔进行。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"逆流吸收塔吸收剂量减少，液气比小于最小液气比则吸收无法进行。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"吸收是双向传热过程。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"填料塔开车先用大流量润湿填料，再调正常流量，吸收效果更好。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"吸收操作气速过大会液泛，吸收无法进行。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"解吸必要条件：气相溶质分压＜液相平衡分压。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"硫酸尾气硫化物含量高一定是尾气处理故障。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"泡罩吸收塔气速过大液泛、过小漏液。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"亨利系数E值很大，为易溶气体。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"氨气极易溶于水，泄漏用大量水稀释。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"吸收操作选用吸收剂黏度要低。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"系统压力降低，硫化氢吸收塔出口硫含量降低。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"增大液体流速可提高吸收速率。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"水吸收HCl是物理吸收，水吸收CO₂是化学吸收。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"吸收：液体接触混合气，一组分溶解入液体实现分离。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"吸收剂用量越多越有利。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"吸收过CO₂的甲醇更利于吸收H₂S。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"填料层增高，HOG增大、NOG不变。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"乱堆填料安装前塔内注满水。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"氯碱泡沫吸收塔空塔气速越大吸收越好。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"解吸是吸收逆过程。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"选填料优先比表面积、空隙率大，填料因子大。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"平衡线与操作线平行时，全塔平均推动力等于任意截面推动力。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"吸收剂循环使用时，吸收塔入口条件受解吸操作制约。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"吸收塔气液并流流动。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"解吸是吸收逆过程。","type":"judge","options":["对","错"],"answer":"对"},
+{"title":"提高吸收剂用量有利吸收；气膜控制时Ky增大。","type":"judge","options":["对","错"],"answer":"错"},
+{"title":"精馏段操作线斜率R/(R+1)，全回流时斜率等于（）","type":"single","options":["0","0.5","1","无穷大"],"answer":"1"},
+{"title":"适宜回流比取决于（）","type":"single","options":["设备投资费用","操作能耗费用","操作费用和设备折旧费","产品纯度要求"],"answer":"操作费用和设备折旧费"},
+{"title":"精馏段操作线方程y=0.75x+0.216，回流比R为","type":"single","options":["2","3","4","5"],"answer":"3"},
+{"title":"分析二元蒸馏气液平衡关系采用的相图是","type":"single","options":["p-x图","t-x-y图","y-x图","M-H图"],"answer":"t-x-y图"},
+{"title":"只采高纯度难挥发组分，无精馏段，进料口位置在","type":"single","options":["塔顶","塔中部","塔下部","塔釜"],"answer":"塔顶"},
+{"title":"F,xF,xD,xW,R固定，增大进料量F，回流比R会","type":"single","options":["增大","减小","不变","无规律"],"answer":"减小"},
+{"title":"两组分相对挥发度α越大，分离难度","type":"single","options":["越大","越容易","无影响","先难后易"],"answer":"较容易"},
+{"title":"下列说法错误的是","type":"single","options":["全回流时所需理论板数最小","生产中最好选用全回流操作","全回流无产品采出","全回流仅用于开工调试"],"answer":"全回流时所需理论板数最小，生产中最好选用全回流操作"},
+{"title":"精馏塔温度、压力频繁波动的原因","type":"single","options":["仅冷却水不畅","仅加热蒸汽不稳","仅加热器泄漏","这些都有可能"],"answer":"这些都有可能（冷却水不畅、蒸汽压力不稳、加热器泄漏）"},
+{"title":"区分精馏与简单蒸馏的核心必要条件","type":"single","options":["加热蒸汽","回流","塔板数量","进料量"],"answer":"回流"},
+{"title":"回流减小，理论板数","type":"single","options":["不变","逐渐增多","减少","先增后减"],"answer":"逐渐增多"},
+{"title":"精馏段操作线y=0.75x+0.24，塔顶xD为","type":"single","options":["0.24","0.72","0.96","1"],"answer":"0.96"},
+{"title":"提纯高浓度产品最广泛蒸馏方式","type":"single","options":["简单蒸馏","平衡蒸馏","精馏","萃取蒸馏"],"answer":"精馏"},
+{"title":"理论板NT=8（含再沸器），全塔效率ET=50%，实际板数","type":"single","options":["7","14","16","8"],"answer":"14"},
+{"title":"xF1<xF2，进料热状态不变，回流比关系","type":"single","options":["R1<R2","R1>R2","相等","无规律"],"answer":"R1>R2"},
+{"title":"精馏操作线为直线原因","type":"single","options":["物料守恒","恒摩尔流假设","热量守恒","相平衡"],"answer":"恒摩尔流假设"},
+{"title":"泡点回流改为过冷液体回流，塔顶xD","type":"single","options":["变小","变大","不变","波动"],"answer":"变大"},
+{"title":"叙述错误的是","type":"single","options":["精馏依靠挥发度差异分离","精馏是利用各组分密度不同分离互溶液体","精馏需要回流","精馏分精馏段提馏段"],"answer":"精馏是利用各组分密度不同分离互溶液体"},
+{"title":"精馏塔热量衡算包含","type":"single","options":["仅进料热量","仅塔顶采出热量","进入精馏塔的热量和离开精馏塔的热量","仅塔釜加热热量"],"answer":"进入精馏塔的热量和离开精馏塔的热量"},
+{"title":"板式塔气液流动形式","type":"single","options":["并流","错流","逆流","顺流"],"answer":"逆流"},
+{"title":"回流比减小，轻组分回收率","type":"single","options":["变大","变小","不变","无变化"],"answer":"变小"},
+{"title":"回流比定义","type":"single","options":["D/L","L/D","V/D","L/V"],"answer":"回流量比塔顶采出量 R=L/D"},
+{"title":"两股料分别进料对比混合后进塔，能耗","type":"single","options":["大于","小于","相等","无对比关系"],"answer":"小于"},
+{"title":"分离效率下降、塔压降升高原因","type":"single","options":["进料量过大","降液管折断，气体短路","加热蒸汽不足","回流比太小"],"answer":"降液管折断，气体短路，需要更换降液管"},
+{"title":"图解法画梯级起点坐标","type":"single","options":["(xW,xW)","(xF,xF)","(xD,xD)","(0,0)"],"answer":"(xD,xD)（对角线上塔顶点）"},
+{"title":"R增大，理论板数变化","type":"single","options":["增多","减少","不变","先增后减"],"answer":"R越大，操作线离平衡线越远，理论板减少"},
+{"title":"精馏段理论板增加，xD、xW变化","type":"single","options":["xD增加，xW减小","xD减小，xW增加","均不变","均增大"],"answer":"xD增加，xW减小"},
+{"title":"操作弹性最大的塔板","type":"single","options":["筛板","浮阀塔","泡罩塔","舌型塔"],"answer":"浮阀塔"},
+{"title":"回流比减小，塔底轻组分浓度","type":"single","options":["下降","上升","不变","无规律"],"answer":"上升"},
+{"title":"冷凝器冷却不足，部分蒸汽未冷凝，塔顶浓度","type":"single","options":["上升","下降","不变","先升后降"],"answer":"下降"},
+{"title":"塔顶向下n-1、n、n+1块板气相组成关系","type":"single","options":["yₙ₋₁>yₙ>yₙ₊₁","yₙ₋₁<yₙ<yₙ₊₁","全部相等","无固定顺序"],"answer":"y_{n-1}>y_n>y_{n+1}（越往下轻组分越少，气相轻组分浓度递减）"},
+{"title":"叙述错误的是","type":"single","options":["降液管液体流通通畅","降液管与下层塔板的间距应大于出口堰的高度","出口堰维持液层","降液管负责液体下流"],"answer":"降液管与下层塔板的间距应大于出口堰的高度"},
+{"title":"造成塔底轻组分含量大的原因","type":"single","options":["回流比太小","回流量大","加热不足","进料轻组分过少"],"answer":"回流量大"},
+{"title":"回流的核心作用","type":"single","options":["提供上升蒸汽","提供下降的液体","提高塔温","增大处理量"],"answer":"提供下降的液体"},
+{"title":"进料轻组分增加，釜温","type":"single","options":["上升","下降","不变","波动"],"answer":"釜温下降"},
+{"title":"精馏开车正确操作顺序","type":"single","options":["直接调适宜回流比","先全回流操作再调节适宜回流比","先进料再加热","先采出再回流"],"answer":"先全回流操作再调节适宜回流比"},
+{"title":"下层液体漫到上层塔板的现象","type":"single","options":["漏液","液泛","干板","雾沫夹带"],"answer":"液泛"},
+{"title":"苯与环己烷沸点极近，分离选用","type":"single","options":["普通精馏","萃取精馏","简单蒸馏","平衡蒸馏"],"answer":"萃取精馏"},
+{"title":"F,q,xD,xW不变，减小xF，结果","type":"single","options":["D增大，R减小","D减小，R增加","均不变","D增大，R不变"],"answer":"D减小，R增加"},
+{"title":"每块塔板上同时发生的过程","type":"single","options":["仅传热","仅传质","同时进行传热传质","仅相变"],"answer":"同时进行传热传质"},
+{"title":"增加塔板开孔率，负荷线","type":"single","options":["下移","上移","不变","无变化"],"answer":"上移"},
+{"title":"会直接导致液泛的是","type":"single","options":["进料量偏小","过量液体夹带","加热不足","回流过小"],"answer":"过量液体夹带"},
+{"title":"得到两种纯组分采用什么分离方式","type":"single","options":["吸收","精馏","萃取","结晶"],"answer":"精馏"},
+{"title":"进料热状态参数q改变影响哪两条线","type":"single","options":["精馏段、操作线","提馏段操作线和进料q线","平衡线、对角线","无影响"],"answer":"提馏段操作线和进料线（q线）"},
+{"title":"饱和液体进料改为饱和蒸汽进料，所需理论板数","type":"single","options":["减少","增加","不变","无规律"],"answer":"增加"}
+];
+
+let testQuestions = [];
+let userAnswers = {};
+let finishCount = 0;
+const wrapDom = document.getElementById("questionWrap");
+const progressDom = document.getElementById("progress");
+const resultBox = document.getElementById("resultBox");
+const totalScoreDom = document.getElementById("totalScore");
+const rightCountDom = document.getElementById("rightCount");
+const rateTextDom = document.getElementById("rateText");
+
+function shuffle(arr){
+    let a = [...arr];
+    for(let i=a.length-1;i>0;i--){
+        let j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+}
+
+function createTestPaper(){
+    resultBox.style.display = "none";
+    userAnswers = {};
+    finishCount = 0;
+    wrapDom.innerHTML = "";
+    progressDom.textContent = "已完成：0 / 100";
+    let shuffledAll = shuffle(allQuestionBank);
+    testQuestions = shuffledAll.slice(0,100);
+    testQuestions.forEach((q,idx)=>{
+        let qNum = idx+1;
+        let div = document.createElement("div");
+        div.className = "q-card";
+        div.id = "q-"+idx;
+        let optHtml = "";
+        q.options.forEach((opt,optIdx)=>{
+            optHtml += `<div class="opt-item" data-qidx="${idx}" data-opt="${opt}">${optIdx+1}. ${opt}</div>`;
+        })
+        div.innerHTML = `
+            <div class="q-no">第${qNum}题（${q.type==="judge"?"判断题":"单选题"}）</div>
+            <div class="q-text">${q.title}</div>
+            <div class="opt-list">${optHtml}</div>
+            <div class="ans-tip tip-ok" id="ok-${idx}">回答正确</div>
+            <div class="ans-tip tip-fail" id="fail-${idx}">答错，标准答案：${q.answer}</div>
+        `;
+        wrapDom.appendChild(div);
+    })
+    document.querySelectorAll(".opt-item").forEach(item=>{
+        item.onclick = function(){
+            let qIdx = this.dataset.qidx;
+            let optVal = this.dataset.opt;
+            this.parentElement.querySelectorAll(".opt-item").forEach(o=>o.classList.remove("checked"));
+            this.classList.add("checked");
+            if(!userAnswers[qIdx]) finishCount++;
+            userAnswers[qIdx] = optVal;
+            progressDom.textContent = `已完成：${finishCount} / 100`;
+            let qData = testQuestions[qIdx];
+            let okTip = document.getElementById("ok-"+qIdx);
+            let failTip = document.getElementById("fail-"+qIdx);
+            okTip.style.display = "none";
+            failTip.style.display = "none";
+            if(optVal === qData.answer){
+                okTip.style.display = "block";
+                this.classList.add("right");
+            }else{
+                failTip.style.display = "block";
+                this.classList.add("wrong");
+            }
+        }
+    })
+}
+
+function calcScore(){
+    let right = 0;
+    for(let key in userAnswers){
+        let q = testQuestions[key];
+        if(userAnswers[key] === q.answer) right++;
+    }
+    let rate = (right / 100 * 100).toFixed(1);
+    totalScoreDom.textContent = right;
+    rightCountDom.textContent = right;
+    rateTextDom.textContent = rate + "%";
+    resultBox.style.display = "block";
+    resultBox.scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("calcScore").onclick = calcScore;
+document.getElementById("resetTest").onclick = createTestPaper;
+window.onload = createTestPaper;
+</script>
+</body>
+</html>
